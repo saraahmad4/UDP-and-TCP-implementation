@@ -22,8 +22,10 @@ Person B uses RDPSocket just like a normal socket:
 """
 
 import socket
+import ctypes
 import struct
 import random
+import sys
 import hashlib
 import time
 
@@ -103,8 +105,20 @@ def _make_udp_socket() -> socket.socket:
     """Create a UDP socket with SO_REUSEADDR so ports are released quickly."""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    # s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
     s.settimeout(TIMEOUT)
+
+    if sys.platform == "win32":
+        SIO_UDP_CONNRESET = ctypes.c_uint(0x9800000C)
+        value             = ctypes.c_uint(0)   # 0 = False = disable reset
+        ctypes.windll.ws2_32.WSAIoctl(
+            s.fileno(),              # the raw socket handle
+            SIO_UDP_CONNRESET,       # control code
+            ctypes.byref(value),     # input buffer
+            ctypes.sizeof(value),    # input buffer size
+            None, 0,                 # output buffer (none needed)
+            ctypes.byref(ctypes.c_uint(0)),  # bytes returned
+            None, None               # overlapped, completion routine (unused)
+        )
     return s
 
 
