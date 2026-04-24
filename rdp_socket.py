@@ -103,6 +103,7 @@ def _make_udp_socket() -> socket.socket:
     """Create a UDP socket with SO_REUSEADDR so ports are released quickly."""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    # s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
     s.settimeout(TIMEOUT)
     return s
 
